@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zening Wang · Statistics at Rice University</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#302437;background:#fce7df;font:clamp(17px,1.38vw,21px)/1.55 Georgia,serif}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#fff2f32b,#fff4ee22 72%,transparent 88%),url(horizon.png) center bottom/cover;animation:arrive .95s both}
+@media(min-aspect-ratio:16/9){body:before{background-size:100% 100%}}
+nav{display:flex;align-items:center;gap:clamp(20px,3vw,54px);padding:5vh 6vw 0;font:16px Georgia}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:5px}
+nav a{text-decoration:none}
+a:hover,nav a[aria-current]{text-decoration:underline}
+nav a:first-child{margin-right:auto;font-size:23px;font-style:italic}
+main{width:min(90%,710px);margin:auto;min-height:74svh;display:grid;align-items:center;padding:5vh 0 9vh}
+section,header{animation:arrive .6s both}
+header{text-align:center}
+h1,h2{margin:0;font-weight:400;letter-spacing:-.055em;line-height:1.12}
+h1{font-size:clamp(56px,7.5vw,116px)}
+h2{font-size:clamp(39px,4.7vw,70px)}
+address{font-size:1.16em;margin:15px 0 1.4em}
+header p{max-width:29em;margin:auto}
+h3{font:600 14px Arial;letter-spacing:.045em;margin:1.8em 0 .4em}
+p{margin:.8em 0}
+h3+p{margin:0}
+@keyframes arrive{from{opacity:0}to{opacity:1}}
+@media(max-width:700px){nav{font-size:14px;gap:0;justify-content:space-between;padding:28px 5vw 0}nav a:first-child{margin:0;font-size:18px}main{width:86%;padding-bottom:6vh}address{font-size:18px}body:has(section:not([hidden])):before{background-image:linear-gradient(#fff3ee55,#fff3eec9),url(horizon.png)}}
+@media(max-height:660px){body:has(section:not([hidden])):before{background-image:linear-gradient(#fff3ee55,#fff3eec9),url(horizon.png)}}
+@media(prefers-reduced-motion:reduce){*,:before{animation:none!important}}
+</style>
+<nav><a href="index.html" aria-label="Return to the door">← ZW</a><a href="#about">About</a><a href="#research">Research</a><a href="#teaching">Teaching</a><a href="#life">Life</a><a href="https://github.com/Zening-Wang-22">GitHub ↗</a></nav>
+<main>
+<header id="about">
+<h1>Zening <em>Wang</em></h1>
+<address>PhD Student in Statistics · Rice University</address>
+<p>I study Bayesian transfer learning and causal inference. At Rice, I’m co-advised by <a href="https://marina.blogs.rice.edu/">Marina Vannucci</a> and <a href="https://profiles.rice.edu/faculty/cindy-zhang">Cindy Zhang</a>.</p>
+</header>
+<section id="research">
+<h2>Research</h2>
+<p>When can data from one population help us draw conclusions about another? My research explores how Bayesian methods can help us borrow information across populations. I’m especially interested in Mendelian randomization, which uses genetic variation to study causal relationships.</p>
+<p>At Duke University, I worked with <a href="https://anruzhang.github.io/index.html">Anru Zhang</a> on identifying subtypes of sepsis. We used matrix and tensor factorization to combine clinical measurements taken over time with patient characteristics that stay fixed.</p>
+</section>
+<section id="teaching"><h2>Teaching</h2>
+<h3>Rice University · STAT 315</h3>
+<p><em>Probability and Statistics for Data Science</em><br>As a teaching assistant, I help students connect probability and statistical inference to the data they analyze.</p>
+<h3>Duke University · STA 199</h3>
+<p><em>Introduction to Data Science and Statistical Thinking</em><br>I spent three semesters as a teaching assistant, helping students collaborate on analyses and make their work reproducible.</p>
+</section>
+<section id="life"><h2>Outside the classroom</h2><p>I love hiking and exploring national parks. Closer to home, I enjoy pickleball, Zumba, yoga, and Pilates.</p></section>
+</main>
+<script>
+function show(){
+ const pages=[...document.querySelector('main').children]
+ const id=pages.find(p=>'#'+p.id===location.hash)?.id||'about'
+ pages.forEach(p=>p.hidden=p.id!==id)
+ document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+id))
+ scrollTo(0,0)
+}
+onhashchange=show;show()
+</script></html>

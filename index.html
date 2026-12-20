@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zening Wang · Dusk</title><link rel="preload" href="horizon.png" as="image">
+<link rel="prefetch" href="room.html">
+<style>
+.clouds,canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.clouds{background:inherit;mask-image:linear-gradient(black 0%,black 39%,transparent 60%);animation:drift 32s ease-in-out -6s infinite alternate;transform-origin:50% 55%}
+@keyframes drift{from{transform:scale(1.05) translateX(-2%)}to{transform:scale(1.05) translateX(2%)}}
+@media(prefers-reduced-motion:reduce){.clouds,canvas{display:none}}
+body{margin:0;overflow:hidden;background:#ffefed}
+main{position:fixed;inset:0;overflow:hidden}
+.scene{position:absolute;width:max(100vw,177.77778dvh);height:max(100dvh,56.25vw);left:50%;top:70%;translate:-50% -70%;background:url(sky.jpeg) center/100% 100%;transform-origin:51.2% 72%}
+a{position:absolute;left:46.5%;top:60.35%;width:7.2%;height:24.6%;border-radius:3px}
+a:after{content:"";position:absolute;inset:7% 9% 5% 44%;background:#fff5e9;box-shadow:0 0 24px 12px #ffdfd5;opacity:0;transition:opacity .5s;filter:blur(5px)}
+a:is(:hover,:focus-visible,.near):after{opacity:.32}
+a:before,.spill{content:"";position:absolute;pointer-events:none;animation:breathe 4.8s ease-in-out infinite}
+a:before{inset:7% 10% 5% 46%;background:#fff9df;filter:blur(4px);box-shadow:0 0 18px 7px #ffe0be}
+.spill{left:39%;top:90%;width:175%;height:21%;transform:rotate(13deg);background:radial-gradient(ellipse,#ffe2aa,transparent 68%);filter:blur(3px)}
+.cue{pointer-events:none;transition:opacity .55s}
+a:is(:hover,:focus-visible,.near) .cue,.enter .cue{opacity:0}
+em{position:absolute;top:111%;left:50%;translate:-50% 0;white-space:nowrap;color:#fff6e6;font:italic clamp(15px,2.1vh,21px) Georgia,serif;letter-spacing:.035em;text-shadow:0 1px 4px #3b291e;opacity:0;animation:invite 2.4s 6s ease-out forwards}
+@keyframes breathe{0%,100%{opacity:.035}50%{opacity:.21}}
+@keyframes invite{to{opacity:.8}}
+@media(prefers-reduced-motion:reduce){a:before,.spill,em{animation:none}em{opacity:.8}}
+a:focus-visible{outline:2px solid white;outline-offset:5px}
+.enter .scene{animation:walk 1.55s cubic-bezier(.65,0,.97,.48) forwards}
+.enter{animation:light 1.55s forwards}
+@keyframes walk{to{transform:scale(22)}}
+@keyframes light{0%,44%{opacity:1}82%,100%{opacity:0}}
+</style>
+<main><div class="scene"><div class="clouds"></div><canvas aria-hidden="true" width="2016" height="1134"></canvas><a href="room.html" aria-label="点击门进入 Zening 的个人主页"><span class="spill"></span><span class="cue" aria-hidden="true"><em>Come closer...</em></span></a></div></main>
+<script>
+const main=document.querySelector('main'),link=document.querySelector('a')
+document.addEventListener('pointermove',e=>{
+ if(e.pointerType==='touch')return
+ const r=link.getBoundingClientRect()
+ link.classList.toggle('near',e.clientX>r.left-20&&e.clientX<r.right+20&&e.clientY>r.top-20&&e.clientY<r.bottom+16)
+})
+document.documentElement.onpointerleave=()=>link.classList.remove('near')
+link.onclick=e=>{
+ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ e.preventDefault()
+ if(main.className)return
+ main.className='enter'
+ setTimeout(()=>location.assign(link.href),1370)
+}
+onpageshow=()=>main.className=''
+</script><script src="grass.js"></script></html>
