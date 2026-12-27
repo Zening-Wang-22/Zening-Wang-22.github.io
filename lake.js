@@ -5,12 +5,10 @@ const gl=canvas.getContext('webgl',{alpha:false,antialias:false});
 if(!gl)return;
 const fs=`precision highp float;
 uniform sampler2D photo;
-uniform float t;
+uniform float t,go;
 varying vec2 uv;
 float ramp(float a,float b,float v){return smoothstep(a,b,v);}
 float band(float a,float b,float w,float v){return ramp(a-w,a,v)*(1.-ramp(b,b+w,v));}
-// Two copies of the clouds take turns, so neither is seen going back to its start.
-vec3 sails(){float lap=t/28.;return vec3(fract(lap)-.5,fract(lap+.5)-.5,.5-.5*cos(6.28319*fract(lap)));}
 float oval(vec2 p,vec2 c,vec2 r){return 1.-smoothstep(.62,1.,length((p-c)/r));}
 float swell(vec2 p){
  return sin(.026*p.x+.129*p.y+t*1.51)*.48+sin(.014*p.x-.223*p.y+t*1.06)*.32+sin(.047*p.x+.383*p.y-t*2.13)*.20;
@@ -34,8 +32,8 @@ void main(){
   float top=band(65.,174.,40.,y)*(1.-ramp(490.,705.,x));
   float lower=band(261.,320.,32.,y)*(1.-ramp(860.,1080.,x));
   float horizon=1.-ramp(293.,376.,y+x*.071);
-  // How far a cloud sails in one lap, always to the right (see sails).
-  sail=-(top*42.+lower*34.)*horizon*ramp(0.,96.,x);
+  // The clouds sail to the right only: go runs once from -.5 to .5 after we arrive, slower and slower.
+  sail=-(top*120.+lower*92.)*horizon*ramp(0.,96.,x);
  }
  // Signed distance to the near and far grassy banks.
  float edge=758.-.354*x-.000043*x*x;
@@ -67,8 +65,7 @@ void main(){
   d.x+=petals*wind*(3.65*flex*flex+2.4*oval(p,vec2(899.,398.),vec2(48.,31.)));
   d.y+=petals*wind*(1008.-x)*.009;
  }
- vec3 s=sails();
- vec3 color=mix(texture2D(photo,(p+d+vec2(sail*s.y,0.))/size).rgb,texture2D(photo,(p+d+vec2(sail*s.x,0.))/size).rgb,s.z);
+ vec3 color=texture2D(photo,(p+d+vec2(sail*go,0.))/size).rgb;
  gl_FragColor=vec4(color+light*vec3(1.,.86,.75),1.);
 }`;
 function shader(type,src){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh}
@@ -79,9 +76,11 @@ if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog
 gl.useProgram(prog);
 const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 const loc=gl.getAttribLocation(prog,'pos');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-const time=gl.getUniformLocation(prog,'t');
+const time=gl.getUniformLocation(prog,'t'),go=gl.getUniformLocation(prog,'go');
+// Shared with painting.js, so the clouds are in the same place on both sides of the frame. lakeSince is set in hall.html.
+window.lakeSail=ms=>.5-Math.exp(((window.lakeSince||0)-ms)/70000);
 let id,prev=0,ready=false;
-function draw(now){if(now-prev>=15){gl.uniform1f(time,now*.001);gl.drawArrays(gl.TRIANGLES,0,3);prev=now}id=requestAnimationFrame(draw)}
+function draw(now){if(now-prev>=15){gl.uniform1f(time,now*.001);gl.uniform1f(go,lakeSail(now));gl.drawArrays(gl.TRIANGLES,0,3);prev=now}id=requestAnimationFrame(draw)}
 function sync(){
  cancelAnimationFrame(id);
  if(!ready)return;

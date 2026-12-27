@@ -12,11 +12,9 @@ if(!gl)return;
 viewEl.after(cv);
 const FS=`#version 300 es
 precision highp float;
-uniform sampler2D A,photo;uniform vec2 res,qs;uniform mat3 toHall,toUnit,toLake;uniform float t,feather,lodA,lodB,paint,live,frameShade,pane;out vec4 o;
+uniform sampler2D A,photo;uniform vec2 res,qs;uniform mat3 toHall,toUnit,toLake;uniform float t,feather,lodA,lodB,paint,live,frameShade,pane,go;out vec4 o;
 float ramp(float a,float b,float v){return smoothstep(a,b,v);}
 float band(float a,float b,float w,float v){return ramp(a-w,a,v)*(1.-ramp(b,b+w,v));}
-// Two copies of the clouds take turns, so neither is seen going back to its start.
-vec3 sails(){float lap=t/28.;return vec3(fract(lap)-.5,fract(lap+.5)-.5,.5-.5*cos(6.28319*fract(lap)));}
 float oval(vec2 p,vec2 c,vec2 r){return 1.-smoothstep(.62,1.,length((p-c)/r));}
 float swell(vec2 p){
  return sin(.026*p.x+.129*p.y+t*1.51)*.48+sin(.014*p.x-.223*p.y+t*1.06)*.32+sin(.047*p.x+.383*p.y-t*2.13)*.20;
@@ -39,8 +37,8 @@ void lakeMove(vec2 p,inout vec2 d,inout float light,inout float sail){
   float top=band(65.,174.,40.,y)*(1.-ramp(490.,705.,x));
   float lower=band(261.,320.,32.,y)*(1.-ramp(860.,1080.,x));
   float horizon=1.-ramp(293.,376.,y+x*.071);
-  // How far a cloud sails in one lap, always to the right (see sails).
-  sail=-(top*42.+lower*34.)*horizon*ramp(0.,96.,x);
+  // The clouds sail to the right only: go runs once from -.5 to .5 after we arrive, slower and slower.
+  sail=-(top*120.+lower*92.)*horizon*ramp(0.,96.,x);
  }
  // Signed distance to the near and far grassy banks.
  float edge=758.-.354*x-.000043*x*x;
@@ -81,8 +79,7 @@ void main(){
  float sd=length(max(b,0.))+min(max(b.x,b.y),0.);
  vec2 l=ap(toLake,x),d=vec2(0.);float glow=0.,sail=0.;
  if(live>0.)lakeMove(clamp(l,vec2(0.),vec2(1672.,941.)),d,glow,sail);
- vec3 s=sails();vec2 g=(l+d*live)/vec2(1672.,941.),v=vec2(sail*live/1672.,0.);
- vec3 c=mix(textureLod(photo,g+v*s.y,lodB).rgb,textureLod(photo,g+v*s.x,lodB).rgb,s.z)+glow*live*vec3(1.,.86,.75);
+ vec3 c=textureLod(photo,(l+(d+vec2(sail*go,0.))*live)/vec2(1672.,941.),lodB).rgb+glow*live*vec3(1.,.86,.75);
  // How the picture looks while it is still paint on the wall
  vec3 old=mix(vec3(dot(c,vec3(.21,.72,.07))),c,.78);old=mix(vec3(.58,.52,.68),old,.83);old=mix(old,vec3(.867,.522,.612),.17);
  c=mix(c,old,paint)*(1.-frameShade*.35*exp(min(sd,0.)/(.02*res.y)));
@@ -92,7 +89,7 @@ const sh=(k,s)=>{const x=gl.createShader(k);gl.shaderSource(x,s);gl.compileShade
 const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,`#version 300 es
 in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.bindAttribLocation(pr,0,'a');gl.linkProgram(pr);gl.useProgram(pr);
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-const U={};for(const n of ['A','photo','res','qs','toHall','toUnit','toLake','t','feather','lodA','lodB','paint','live','frameShade','pane'])U[n]=gl.getUniformLocation(pr,n);
+const U={};for(const n of ['A','photo','res','qs','toHall','toUnit','toLake','t','feather','lodA','lodB','paint','live','frameShade','pane','go'])U[n]=gl.getUniformLocation(pr,n);
 gl.uniform1i(U.A,0);gl.uniform1i(U.photo,1);
 let ready=false;
 Promise.all([SRC.hall,SRC.lake].map((src,i)=>{const m=new Image;m.src=src;return m.decode().then(()=>{
@@ -126,7 +123,7 @@ function draw(e,T){
  const z=cv.width/W,S=[1/z,0,0,0,1/z,0,0,0,1],M=inv(fromUnit(dst));
  setM(U.toHall,mul(mul(UH,M),S));setM(U.toUnit,mul(M,S));setM(U.toLake,mul([1/sx,0,ax-cx/sx,-shear/sx,1/sy,ay-cy/sy+shear*cx/sx,0,0,1],S));
  gl.uniform2f(U.res,cv.width,cv.height);gl.uniform2f(U.qs,99*s*z,131*s*z);
- const v={t:T,pane:ss(.002,.1,e),feather:1.5*z,lodA:ss(4,14,k)*2.6,lodB:3.2*(1-ss(.1,.6,e)),paint:1-ss(.12,.75,e),live:ss(.6,1,e),frameShade:ss(1.2,3,k)*(1-ss(.6,.85,e))};
+ const v={t:T,go:window.lakeSail?.(T*1000)??0,pane:ss(.002,.1,e),feather:1.5*z,lodA:ss(4,14,k)*2.6,lodB:3.2*(1-ss(.1,.6,e)),paint:1-ss(.12,.75,e),live:ss(.6,1,e),frameShade:ss(1.2,3,k)*(1-ss(.6,.85,e))};
  for(const n in v)gl.uniform1f(U[n],v[n]);
  gl.drawArrays(gl.TRIANGLES,0,3);
  return{k,tx:cx-CX*u*k-x0,ty:cy-CY*u*k-(H-941*u)/2}; // the same camera, for the real hall

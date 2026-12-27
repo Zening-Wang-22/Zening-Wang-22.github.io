@@ -32,3 +32,6 @@ footer{transition:z-index 0s .45s}.reading footer{z-index:1;transition:none}
 #short a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
 @media(max-aspect-ratio:1/1){#short{top:calc(50% + 58px);width:90%;max-width:none;font-size:clamp(20px,5.3vw,32px);line-height:1.26;max-height:calc(100dvh - 170px)}}
 @media(prefers-reduced-motion:no-preference){.reading #short>*{animation:forward .5s cubic-bezier(.2,.7,.25,1) both}@keyframes forward{from{opacity:0;transform:scale(.95)}}}
+/* Phones: a double tap or a pinch must not enlarge the picture and push the menu out of sight, and the picture must not bounce past its edges. */
+*{touch-action:pan-x pan-y}
+html,body{overscroll-behavior:none}

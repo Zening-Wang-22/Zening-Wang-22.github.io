@@ -3,7 +3,7 @@
 <meta property="og:type" content="website"><meta property="og:title" content="Zening Wang · Statistics PhD student, Rice University"><meta property="og:description" content="Zening (Jasmine) Wang is a PhD student in Statistics at Rice University, working on Bayesian methods and Mendelian randomization. Step through the door."><meta property="og:url" content="https://zening-wang-22.github.io/hall.html"><meta property="og:image" content="https://zening-wang-22.github.io/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="door.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="door.png"><meta name="theme-color" content="#8a5068">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#ffefed;color:#fff8ec;font:16px Georgia,serif;overflow:hidden}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:10px}button:focus-visible{outline:2px solid currentColor}main{height:100dvh;position:relative;overflow:hidden;background:url(hall-stairs.webp) center/cover}#view{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+*{box-sizing:border-box}body{margin:0;background:#ffefed;color:#fff8ec;font:16px Georgia,serif;overflow:hidden}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:10px}button:focus-visible{outline:2px solid currentColor}main{height:100dvh;position:relative;overflow:hidden;background:#d6808f}#view{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior:none}
 #view::-webkit-scrollbar{display:none}
 #scene{position:relative;top:50%;translate:0 -50%;width:max(100%, calc(100dvh * 1672 / 941));aspect-ratio:1672/941;background:url(hall-stairs.webp) center/cover;transition:transform .8s,filter .6s}main:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#40213580,transparent 24%,transparent 72%,#37192d88)}header,footer{position:absolute;left:4%;right:4%;display:flex;align-items:center;justify-content:space-between;z-index:3;text-shadow:0 1px 8px #562438}header{top:3%;padding-bottom:12px}header button,footer button{text-shadow:inherit}#name{padding-left:0}nav{display:flex;gap:2vw}footer{bottom:4%;justify-content:flex-end}#toggle{letter-spacing:1.6px;text-transform:uppercase}h1{font-size:clamp(30px,4vw,64px);font-weight:400;margin:7px 0 0;letter-spacing:-1.5px}#toggle{border:1px solid #fff8;border-radius:30px;padding:13px 18px;background:#49213935}#scene svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .spot{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);padding:0;outline:none!important;clip-path:var(--shape);touch-action:pan-x pinch-zoom;-webkit-tap-highlight-color:transparent}
@@ -23,7 +23,7 @@
 
 
 
-#lake{position:fixed;inset:0;z-index:5;background:#936991;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
+#lake{position:fixed;inset:0;z-index:5;background:#936991;overflow:auto;scrollbar-width:none;overscroll-behavior:none}
 #lake img,#lake canvas{display:block;width:max(100%,calc(100dvh * 1672 / 941));height:100dvh;object-fit:cover;object-position:50% 36%;pointer-events:none}
 #lake:not([hidden])~*{visibility:hidden}
 main:has(#lake:not([hidden])):after{display:none}
@@ -34,7 +34,7 @@ body:after{content:"";position:fixed;inset:0;z-index:20;pointer-events:none;back
 header,footer{animation:appear .8s .75s ease-out both}
 #returnHall{animation:appear .7s .1s ease-out both}
 @keyframes dawn{from{opacity:1}to{opacity:0}}
-@keyframes settle{from{transform:scale(.96)}to{transform:none}}
+@keyframes settle{from{transform:scale(1.04)}to{transform:none}}
 @keyframes appear{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){body:after{animation:none}}
 </style><link rel="stylesheet" href="type.css"><link rel="stylesheet" href="seats.css"><link rel="stylesheet" href="hello.css"><link rel="stylesheet" href="bedroom.css"><link rel="stylesheet" href="bathroom.css"><link rel="stylesheet" href="hobbies.css">
@@ -94,7 +94,7 @@ b.onclick=()=>{clearHint();if(window.painting?.busy||window.bedroom?.busy||windo
 if(parent!==scene){window.short.toggle(b,label);return} // the menu shows the short version right here (menu.js)
 // The painting leads to the lake, the stairs to the bedroom, the hallway to the bathroom, the round window to the hill.
 last=b;if(i){[window.bedroom,window.bathroom,window.hobbies][i-1].enter();return}
-if(!window.painting?.play(1,showLake))showLake()}
+window.lakeSince=performance.now();if(!window.painting?.play(1,showLake))showLake()}
 }});
 function showLake(){const lake=$('#lake');lake.hidden=false;lake.scrollLeft=Math.max(0,lake.scrollWidth*.645-lake.clientWidth/2);$('#returnHall').focus({preventScroll:true})}
 function home(){

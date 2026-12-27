@@ -46,7 +46,7 @@ const cv=document.createElement('canvas'),gl=cv.getContext('webgl',{alpha:false,
 let ready=false,raf=0;
 if(gl){
 const FS=`precision highp float;
-uniform sampler2D photo,mask,plate;uniform float t;varying vec2 uv;
+uniform sampler2D photo,mask,plate;uniform float t,go;varying vec2 uv;
 void main(){
  vec2 size=vec2(1628.,966.),p=uv*size;vec3 w=texture2D(mask,uv).rgb; // sky, water
  // Ripples: long and wide near us, short and fine toward the window. RIPPLE sets how far the water moves.
@@ -58,11 +58,10 @@ void main(){
  float lit=max(swell,0.);
  vec3 c=texture2D(photo,(p+d)/size).rgb+w.g*near*(lit*lit*vec3(.150,.105,.115)-max(-swell,0.)*vec3(.030,.034,.018));
  if(w.r>.003){
- // The clouds always sail to the right: two copies of the sky take turns, so neither is seen going back to its start.
- float lap=t/26.,one=fract(lap)-.5,two=fract(lap+.5)-.5,turn=.5-.5*cos(6.28319*fract(lap));
+ // The clouds sail to the right only: go runs once from -.5 to .5 after we arrive, slower and slower (see SAIL below).
   vec2 q=p-vec2(780.,10.)+vec2(1.8*sin(p.y*.028+t*.21),1.4*sin(p.x*.022+t*.17));
-  #define SKY(k) texture2D(plate,clamp(q-vec2(32.*k,0.),vec2(1.),vec2(615.,535.))/vec2(616.,536.)).rgb
-  c=mix(c,mix(SKY(two),SKY(one),turn),w.r);
+  #define SKY(k) texture2D(plate,clamp(q-vec2(58.*k,0.),vec2(1.),vec2(615.,535.))/vec2(616.,536.)).rgb
+  c=mix(c,SKY(go),w.r);
  }
  gl_FragColor=vec4(c,1.);
 }`;
@@ -70,14 +69,14 @@ const sh=(k,s)=>{const x=gl.createShader(k);gl.shaderSource(x,s);gl.compileShade
 const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 pos;varying highp vec2 uv;void main(){uv=vec2(pos.x,-pos.y)*.5+.5;gl_Position=vec4(pos,0.,1.);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 const loc=gl.getAttribLocation(pr,'pos');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-const time=gl.getUniformLocation(pr,'t');
+const time=gl.getUniformLocation(pr,'t'),go=gl.getUniformLocation(pr,'go'),SAIL=55;let since=0,lit=false; // SAIL: seconds until the clouds have covered about two thirds of their way
 Promise.all([SRC.room,SRC.mask,SRC.plate].map((src,i)=>{const m=new Image;m.src=src;return m.decode().then(()=>{
  gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
  for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,m);
  gl.uniform1i(gl.getUniformLocation(pr,['photo','mask','plate'][i]),i)})})).then(()=>{cv.width=1628;cv.height=966;gl.viewport(0,0,1628,966);cv.setAttribute('aria-hidden','true');img.after(cv);ready=true;sync()}).catch(()=>{});
-const draw=ms=>{gl.uniform1f(time,ms*.001);gl.drawArrays(gl.TRIANGLES,0,3);raf=requestAnimationFrame(draw)};
-var sync=()=>{cancelAnimationFrame(raf);if(!ready)return;const on=!room.hidden&&!document.hidden&&!calm.matches&&!gl.isContextLost();cv.style.display=on?'block':'none';if(on)draw(performance.now())};
+const draw=ms=>{gl.uniform1f(time,ms*.001);gl.uniform1f(go,.5-Math.exp((since-ms)/1000/SAIL));gl.drawArrays(gl.TRIANGLES,0,3);raf=requestAnimationFrame(draw)};
+var sync=()=>{cancelAnimationFrame(raf);if(!ready)return;const on=!room.hidden&&!document.hidden&&!calm.matches&&!gl.isContextLost();cv.style.display=on?'block':'none';if(on&&!lit)since=performance.now();lit=on;if(on)draw(performance.now())};
 new MutationObserver(sync).observe(room,{attributes:true,attributeFilter:['hidden']});
 document.addEventListener('visibilitychange',sync);calm.addEventListener('change',sync);cv.addEventListener('webglcontextlost',sync);
 }

@@ -8,14 +8,13 @@
 <link rel="prefetch" href="hobbies.js" as="script">
 <link rel="stylesheet" href="type.css"><style>
 .clouds,canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.clouds{background:inherit;mask-image:linear-gradient(black 0%,black 39%,transparent 60%);animation:drift 26s linear -17.5s infinite;transform-origin:50% 55%}
-.clouds+.clouds{animation:drift 26s linear -4.5s infinite,turns 26s linear -4.5s infinite}
-@keyframes drift{from{transform:scale(1.05) translateX(-1.1%)}to{transform:scale(1.05) translateX(1.1%)}}
-@keyframes turns{0%,100%{opacity:0;animation-timing-function:ease-in-out}50%{opacity:1;animation-timing-function:ease-in-out}}
-@media(prefers-reduced-motion:reduce){.clouds,canvas{display:none}}
+/* One sky, sailing to the right only, slower and slower. haze.webp behind it has no clouds of its own near the horizon. */
+.clouds{background:url(sky.webp) center/100% 100%;mask-image:linear-gradient(black 0%,black 42%,transparent 58%);animation:drift 150s cubic-bezier(.22,.5,.45,1) both;transform-origin:50% 55%}
+@keyframes drift{from{transform:scale(1.07) translateX(-3%)}to{transform:scale(1.07) translateX(3%)}}
+@media(prefers-reduced-motion:reduce){.clouds{animation:none}canvas{display:none}}
 body{margin:0;overflow:hidden;background:#ffefed}
 main{position:fixed;inset:0;overflow:hidden}
-.scene{position:absolute;width:max(100vw,177.77778dvh);height:max(100dvh,56.25vw);left:50%;top:70%;translate:-50% -70%;background:url(sky.webp) center/100% 100%;transform-origin:51.2% 72%}
+.scene{position:absolute;width:max(100vw,177.77778dvh);height:max(100dvh,56.25vw);left:50%;top:70%;translate:-50% -70%;background:url(haze.webp) center/100% 100%;transform-origin:51.2% 72%}
 a{position:absolute;left:46.5%;top:60.35%;width:7.2%;height:24.6%;border-radius:3px}
 a:after{content:"";position:absolute;inset:7% 9% 5% 44%;background:#fff5e9;box-shadow:0 0 24px 12px #ffdfd5;opacity:0;transition:opacity .5s;filter:blur(5px)}
 a:is(:hover,:focus-visible,.near):after{opacity:.32}
@@ -44,7 +43,7 @@ a:focus-visible{outline:2px solid white;outline-offset:5px}
 @keyframes clear{from{opacity:1}to{opacity:0}}
 </style>
 <script>if(location.hash==='#outside'){document.documentElement.classList.add('returning');try{history.replaceState(null,'',location.pathname)}catch{}setTimeout(()=>document.documentElement.classList.remove('returning'),1300)}</script>
-<main><div class="scene"><div class="clouds"></div><div class="clouds"></div><canvas aria-hidden="true" width="2016" height="1134"></canvas><a href="hall.html" aria-label="Open the door to Zening Wang's homepage"><span class="spill"></span><span class="cue" aria-hidden="true"><em>Come closer...</em></span></a></div></main>
+<main><div class="scene"><div class="clouds"></div><canvas aria-hidden="true" width="2016" height="1134"></canvas><a href="hall.html" aria-label="Open the door to Zening Wang's homepage"><span class="spill"></span><span class="cue" aria-hidden="true"><em>Come closer...</em></span></a></div></main>
 <script>
 const main=document.querySelector('main'),link=document.querySelector('a')
 // Have the hall's pictures ready before anyone opens the door.
