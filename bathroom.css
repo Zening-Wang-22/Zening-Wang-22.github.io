@@ -1,0 +1,15 @@
+/* The pink bathroom at the end of the hallway (Teaching) */
+#bathroom{position:fixed;inset:0;z-index:5;background:#e59c97;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior:contain}
+#bathroom::-webkit-scrollbar{display:none}
+#bathStage{position:relative;will-change:transform;width:max(100%,calc(100dvh * 1628 / 966));height:100dvh}
+#bathStage>img,#bathStage>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#bathStage>#bathBleed{display:none;inset:-4%;width:108%;height:108%}
+.moving #bathStage>#bathBleed{display:block}
+#tv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#tv [role=button]{outline:none;cursor:pointer}
+#tv .reach{pointer-events:all;fill:transparent}
+/* Blurred light only, like the objects in the hall. No outline. */
+#tv .glow{opacity:0;mix-blend-mode:screen;transition:opacity .48s ease}
+#tv [role=button]:is(:hover,:focus-visible) .glow{opacity:1;animation:none}
+/* Look and timing come from .whisper in type.css; only the place is set here. */
+#tvWhisper{--s:max(100vw,calc(100dvh * 1628 / 966));left:20.6%;top:calc(50% - var(--s) * .0935);translate:-50% -100%}

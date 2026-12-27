@@ -1,0 +1,15 @@
+/* The bedroom upstairs (Research) */
+#bedroom{position:fixed;inset:0;z-index:5;background:#a5798a;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior:contain}
+#bedroom::-webkit-scrollbar{display:none}
+#bedStage{position:relative;will-change:transform;width:max(100%,calc(100dvh * 1672 / 941));height:100dvh}
+#bedStage>img,#bedStage>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#bedStage>#bedBleed{display:none;inset:-4%;width:108%;height:108%}
+.moving #bedStage>#bedBleed{display:block}
+#book{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#book [role=button]{outline:none;cursor:pointer}
+#book .reach{pointer-events:all;fill:transparent}
+/* Blurred light only, like the objects in the hall. No outline. */
+#book .glow{opacity:0;mix-blend-mode:screen;transition:opacity .48s ease}
+/* Look and timing come from .whisper in type.css; only the place is set here. */
+#bookWhisper{--s:max(100vw,calc(100dvh * 1672 / 941));left:46%;top:calc(50% + var(--s) * .0255);translate:-50% -100%}
+#book [role=button]:is(:hover,:focus-visible) .glow{opacity:.66;animation:none}

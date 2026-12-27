@@ -1,0 +1,17 @@
+/* The hill outside the round window (Hobbies) */
+#hobbies{position:fixed;inset:0;z-index:5;background:#c99bcb;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior:contain}
+#hobbies::-webkit-scrollbar{display:none}
+#hobStage{position:relative;will-change:transform;width:max(100%,calc(100dvh * 1671 / 941));height:100dvh}
+#hobStage>img,#hobStage>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#hobStage>#hobBleed{display:none;inset:-4%;width:108%;height:108%}
+.moving #hobStage>#hobBleed{display:block}
+#hobTv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#hobTv [role=button]{outline:none;cursor:pointer}
+#hobTv .reach{pointer-events:all;fill:transparent}
+/* Blurred light only, like the objects in the hall. No outline. */
+#hobTv .glow{opacity:0;mix-blend-mode:screen;transition:opacity .48s ease}
+#hobTv [role=button]:is(:hover,:focus-visible) .glow{opacity:1;animation:none}
+/* Look and timing come from .whisper in type.css; only the place is set here. */
+#hobWhisper{--s:max(100vw,calc(100dvh * 1671 / 941));left:41.5%;top:calc(50% + var(--s) * .1265);translate:-50% -100%}
+#hobSeatWhisper{--s:max(100vw,calc(100dvh * 1671 / 941));left:82.9%;top:calc(50% + var(--s) * .0805);translate:-50% -100%}
+#hobTv [role=button]:last-of-type:is(:hover,:focus-visible) .glow{opacity:.6}

@@ -1,0 +1,40 @@
+/* Words that type themselves into the air (hello.js). */
+.typed{z-index:6;visibility:visible!important;color:#fff9ec;font-family:"VT323","Courier New",monospace;font-weight:400;text-shadow:0 0 14px #5b3f7f99,0 1px 3px #4b2f6b88}
+.typed p{margin:0}
+.typed a{color:inherit;text-decoration-line:underline;text-decoration-thickness:1px;text-underline-offset:.24em;text-decoration-color:transparent;transition:text-decoration-color .6s}
+.typed.done a{pointer-events:auto;text-decoration-color:#fff9ecaa}
+.typed a:hover{text-decoration-color:#fff9ec!important}.typed a:focus-visible{outline:1px solid #fff9ec;outline-offset:4px}
+/* Over the lake */
+.typed.sky{position:absolute;left:8.5%;top:9%;width:min(62%,1000px);font-size:clamp(20px,2.15vw,38px);line-height:1.45;pointer-events:none}
+.sky .h1{font-size:1.42em;line-height:1.5}
+.sky p:nth-last-of-type(-n+2){font-size:.9em}.sky p:nth-last-of-type(2){margin-top:.4em}
+@media(max-aspect-ratio:1/1){.typed.sky{left:7%;top:7.5%;width:86%;font-size:clamp(18px,5vw,32px)}}
+/* In a room: the room stays as it is; the letters carry their own soft shade. */
+.typed.page{position:fixed;left:50%;top:47%;translate:-50% -50%;width:min(86vw,46em);max-height:80dvh;overflow-y:auto;scrollbar-width:none;font-size:clamp(19px,1.72vw,30px);line-height:1.36;text-shadow:0 0 3px #57233fd9,0 0 9px #57233fb3,0 0 22px #57233f8c}
+.page p+p{margin-top:.85em}
+.page .h1{font-size:1.75em;line-height:1.2}
+.page .h2{font-size:1.16em;color:#ffdcc8;margin-top:1.15em}
+.page .h2+p{margin-top:.15em}
+/* Teaching is written in the big window's sky, in the window's own perspective (see fit in bathroom.js).
+   Sizes are in pixels of the bathroom picture. */
+.typed.window{position:absolute;left:0;top:0;width:610px;height:437px;padding:23px 0 0 25px;transform-origin:0 0;font-size:23.5px;line-height:1.3;text-shadow:0 0 1.5px #6d2f63f2,0 0 3px #6d2f63d9,0 0 6px #7d3f7373}
+@media(max-aspect-ratio:1/1){.typed.window{padding-top:10px;font-size:22.5px}}
+.window p{width:var(--col,566px)}
+.window p+p{margin-top:.1em}.window .h1{font-size:1.65em;line-height:1.15}.window .h2{font-size:1.1em;color:#ffe9d6;margin-top:.62em!important}.window .h2+p{margin-top:0}
+/* Hobbies are written in the sky over the hill. */
+.typed.hill{position:fixed;left:8.5%;top:4.6%;width:min(64%,1040px);font-size:clamp(20px,2.15vw,38px);line-height:1.4;text-shadow:0 0 3px #66397fe6,0 1px 6px #66397fcc,0 0 16px #66397fa6,0 0 30px #66397f73}
+.hill .h1{font-size:1.42em;line-height:1.5}
+@media(max-aspect-ratio:1/1){.typed.hill{left:7%;top:7.5%;width:86%;font-size:clamp(18px,5vw,32px)}}
+/* Every letter already has its place, so lines never jump while they are typed. */
+.typed .w{white-space:nowrap}
+.typed .c{opacity:0;position:relative}.typed .c.on{opacity:1;transition:opacity .09s linear}
+.typed .c.at:after{content:"";position:absolute;left:calc(100% + .07em);top:.14em;height:1.02em;width:.055em;background:#fff4dc;box-shadow:0 0 8px #ffe9c4}
+.typed.rest .c.at:after{animation:caret 1.05s steps(1) infinite}
+.typed.done .c.at:after{animation:caret 1.05s steps(1) 3,gone 0s 3.15s forwards}
+.typed.lines .c{opacity:1;transition:none}.typed.lines .c:after{display:none}
+.typed.lines .w,.typed.lines a{opacity:0;animation:line-in .75s ease-out var(--d,0ms) forwards}.typed.lines a .w{opacity:1;animation:none}
+.typed.lines.done .w,.typed.lines.done a{opacity:1;animation:none}
+@keyframes line-in{to{opacity:1}}
+@keyframes caret{0%,54%{opacity:1}55%,100%{opacity:0}}@keyframes gone{to{opacity:0}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.talking .glow{animation:none!important;opacity:0!important}.talking .whisper{opacity:0!important}
