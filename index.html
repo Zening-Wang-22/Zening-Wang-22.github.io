@@ -450,8 +450,8 @@ addEventListener('hashchange',room);
 addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;const h=a.getAttribute('href');unfold(document.getElementById(h.slice(1)));if(h===location.hash&&(h==='#home'||BOOKS.some(b=>'#'+b.id===h))){e.preventDefault();room()}});
 $('#sm').append(...[['about','About'],['research','Research'],['teaching','Teaching'],['home','All notes'],...BOOKS.map(b=>[b.id,b.name])].map(([i,t])=>{const a=el('a','',t);a.href='#'+i;return a}));
 // omikuji: shake, a stick comes out, the paper unfolds. Only good luck in here.
-// 超大吉 is 1 in 5, and after 9 draws without one the 10th is always 超大吉.
-const LUCK=[['超大吉','Super great luck',2.5],['大吉','Great luck',4],['中吉','Very good luck',3],['吉','Good luck',3]];
+// 超大吉 is 1 in 10, and after 9 draws without one the 10th is always 超大吉.
+const LUCK=[['超大吉','Super great luck',10/9],['大吉','Great luck',4],['中吉','Very good luck',3],['吉','Good luck',3]];
 const SAY={
 msg:['Something you lost turns up today.','The answer is simpler than you think.','Good news is already on its way.','A small step today goes a long way.','Someone is smiling because of you.','Today is a good day to begin.','Your patience is about to pay off.','A kind message is coming.','Take the longer walk. It is prettier.','You are closer than you think.','A quiet day, and a lovely one.','Say yes to the next invitation.'],
 lab:['Your chains will converge.','A clean posterior awaits.','Your assumptions hold today.','The data tell a clear story.','Reviewer 2 is in a good mood.','A new idea arrives in the shower.','The proof closes in one line.','Your instruments are strong.'],
