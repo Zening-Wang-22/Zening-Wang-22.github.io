@@ -450,7 +450,8 @@ addEventListener('hashchange',room);
 addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;const h=a.getAttribute('href');unfold(document.getElementById(h.slice(1)));if(h===location.hash&&(h==='#home'||BOOKS.some(b=>'#'+b.id===h))){e.preventDefault();room()}});
 $('#sm').append(...[['about','About'],['research','Research'],['teaching','Teaching'],['home','All notes'],...BOOKS.map(b=>[b.id,b.name])].map(([i,t])=>{const a=el('a','',t);a.href='#'+i;return a}));
 // omikuji: shake, a stick comes out, the paper unfolds. Only good luck in here.
-const LUCK=[['超大吉','Super great luck',1],['大吉','Great luck',4],['中吉','Very good luck',3],['吉','Good luck',3]];
+// 超大吉 is 1 in 5, and after 9 draws without one the 10th is always 超大吉.
+const LUCK=[['超大吉','Super great luck',2.5],['大吉','Great luck',4],['中吉','Very good luck',3],['吉','Good luck',3]];
 const SAY={
 msg:['Something you lost turns up today.','The answer is simpler than you think.','Good news is already on its way.','A small step today goes a long way.','Someone is smiling because of you.','Today is a good day to begin.','Your patience is about to pay off.','A kind message is coming.','Take the longer walk. It is prettier.','You are closer than you think.','A quiet day, and a lovely one.','Say yes to the next invitation.'],
 lab:['Your chains will converge.','A clean posterior awaits.','Your assumptions hold today.','The data tell a clear story.','Reviewer 2 is in a good mood.','A new idea arrives in the shower.','The proof closes in one line.','Your instruments are strong.'],
@@ -458,8 +459,8 @@ code:['Runs on the first try.','The bug finds you.','All tests are green.','Your
 cake:['Strawberry cake, 95% credible.','Pudding with extra caramel.','Melon bread, still warm.','Matcha roll cake.','Peach mochi.','A parfait the size of your head.','Milk tea, less ice.','Butter cookies to share.']};
 {const om=$('#om'),q=x=>om.querySelector(x),one=a=>a[Math.floor(Math.random()*a.length)],wait=t=>new Promise(r=>setTimeout(r,calm?0:t));
 const PAL=['Hamu','Kuma','Usa','Momo','Umi','Keki','Toki'],N='〇一二三四五六七八九',kan=n=>(n>19?N[Math.floor(n/10)]:'')+(n>9?'十':'')+(n%10?N[n%10]:'');
-const D0=new Date(),DAY=[D0.getFullYear(),D0.getMonth()+1,D0.getDate()].join('-');let today=load('home-omikuji',null);if(!today||today.day!==DAY||!today.msg)today=null;let run=0;
-const pick=()=>{let r=Math.random()*LUCK.reduce((a,l)=>a+l[2],0),l=0;while((r-=LUCK[l][2])>=0)l++;return{day:DAY,l,no:1+Math.floor(Math.random()*99),msg:one(SAY.msg),lab:one(SAY.lab),code:one(SAY.code),cake:one(SAY.cake),pal:one(PAL)}};
+const D0=new Date(),DAY=[D0.getFullYear(),D0.getMonth()+1,D0.getDate()].join('-');let today=load('home-omikuji',null);if(!today||today.day!==DAY||!today.msg)today=null;let run=0,miss=load('home-omikuji-miss',today&&today.l?9:0);
+const pick=()=>{let r=Math.random()*LUCK.reduce((a,l)=>a+l[2],0),l=0;if(miss<9)while((r-=LUCK[l][2])>=0)l++;return{day:DAY,l,no:1+Math.floor(Math.random()*99),msg:one(SAY.msg),lab:one(SAY.lab),code:one(SAY.code),cake:one(SAY.cake),pal:one(PAL)}};
 const side=()=>{if(!today)return;const b=el('button','re','Today: '+LUCK[today.l][0]+' ♡');b.type='button';b.setAttribute('aria-label','Read today’s slip again');b.onclick=()=>{run++;om.showModal();paper(today,false)};$('#slip').className='won';$('#slip').replaceChildren(b);stick()};
 const petals=n=>{if(calm)return;for(let i=0;i<n;i++){const p=icon(i%3?'flower':'heart',16);p.setAttribute('class','petal');p.style.cssText='left:'+Math.random()*95+'%;--dx:'+(Math.random()*80-40)+'px;animation-delay:'+Math.random()*.9+'s';q('.petals').append(p);setTimeout(()=>p.remove(),3700)}};
 function paper(f,fresh){q('.om1').hidden=true;q('.om2').hidden=false;const L=LUCK[f.l];q('.no').textContent='第'+kan(f.no)+'番';q('.big').textContent=L[0];q('.eng').textContent=L[1];q('.msg').textContent=f.msg;[f.lab,f.code,f.cake].forEach((t,i)=>om.querySelectorAll('dd')[i].textContent=t);
@@ -468,7 +469,7 @@ q('.omnote').textContent=f===today?'Today’s slip. It stays here until midnight
 const S=q('.slipp');S.focus({preventScroll:true});om.scrollTop=0;if(fresh&&!calm){S.animate([{clipPath:'inset(0 0 88% 0)'},{clipPath:'inset(0 0 58% 0)',offset:.35},{clipPath:'inset(0 0 56% 0)',offset:.5},{clipPath:'inset(0 -4px -6px 0)'}],{duration:1100,easing:'ease-in-out'});
 setTimeout(()=>{if(om.open)P.animate([{transform:'none'},{transform:'translateY(-14px)'},{transform:'none'},{transform:'translateY(-6px)'},{transform:'none'}],{duration:700,easing:'ease-out'})},1100)}if(fresh)petals([30,18,12,8][f.l])}
 async function play(){const me=++run,ok=()=>om.open&&me===run;if(!om.open)om.showModal();const c=q('.can');q('.om2').hidden=true;q('.om1').hidden=false;c.className='can';om.scrollTop=0;const f=pick();q('.stickk b').textContent=kan(f.no);q('#omsay').textContent='Shake, shake…';void c.offsetWidth;c.classList.add('shake');await wait(950);if(!ok())return;
-c.classList.add('out');q('#omsay').textContent='Number '+f.no+'!';await wait(1350);if(!ok())return;if(!today){today=f;save('home-omikuji',f);side()}paper(f,true)}
+c.classList.add('out');q('#omsay').textContent='Number '+f.no+'!';await wait(1350);if(!ok())return;miss=f.l?miss+1:0;save('home-omikuji-miss',miss);if(!today){today=f;save('home-omikuji',f);side()}paper(f,true)}
 $('#draw').onclick=q('.again').onclick=play;q('.omx').onclick=()=>om.close();om.onclick=e=>{if(e.target!==om)return;const r=om.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)om.close()};side()}
 // photo booth: a tap takes the next picture; each one winks by itself
 const SH=$$('.shot');let si=0;
